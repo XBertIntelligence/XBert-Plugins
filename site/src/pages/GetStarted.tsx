@@ -30,7 +30,11 @@ const SETUP_GUIDE_URL =
  * loopback port the gateway rejects in production — the button would install the
  * server and then fail at sign-in, which is worse than no button at all.
  */
-const SUPPORT_URL = "https://support.xbert.io";
+const SUPPORT_EMAIL_URL = `mailto:support@xbert.io?subject=${encodeURIComponent(
+  "XBert MCP — connecting my assistant",
+)}`;
+const CLIENT_ACCESS_GUIDE_URL =
+  "https://support.xbert.io/en/articles/4725009-invited-users-client-access-permissions";
 const CLAUDE_CONNECTORS_URL = "https://claude.ai/customize/connectors";
 const CLAUDE_ADD_CONNECTOR_URL = `${CLAUDE_CONNECTORS_URL}?modal=add-custom-connector&connectorName=XBert&connectorUrl=${encodeURIComponent(
   MCP_ADDRESS,
@@ -47,6 +51,12 @@ const OPENAI_CUSTOM_MCP_GUIDE =
 const OPENAI_HELP_MCP =
   "https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt";
 
+/** Codex (CLI, IDE extension and the ChatGPT desktop app share one config). Its
+ *  sign-in comes back on 127.0.0.1, and `mcp_oauth_callback_port` pins the port. */
+const CODEX_ADD_COMMAND = `codex mcp add xbert --url ${MCP_ADDRESS}`;
+const CODEX_CONFIG_LINE = "mcp_oauth_callback_port = 6274";
+const CODEX_LOGIN_COMMAND = "codex mcp login xbert";
+
 /**
  * Microsoft. Copilot Studio is the ONE mainstream client where our fixed
  * loopback port is a non-issue: Power Platform signs in through a Microsoft
@@ -60,6 +70,8 @@ const OPENAI_HELP_MCP =
 const COPILOT_STUDIO_URL = "https://copilotstudio.microsoft.com";
 const COPILOT_STUDIO_CLASSIC_DOCS =
   "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/switch-experiences";
+const COPILOT_STUDIO_NEW_MCP_DOCS =
+  "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/tools-add-mcp-server";
 const POWER_PLATFORM_ADMIN_URL = "https://admin.powerplatform.microsoft.com/";
 const COPILOT_STUDIO_MCP_DOCS =
   "https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent";
@@ -68,10 +80,14 @@ const COPILOT_STUDIO_LICENSING =
 const COPILOT_STUDIO_DLP_DOCS =
   "https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention";
 const M365_AGENT_STORE_DOCS =
-  "https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-agent-store";
+  "https://learn.microsoft.com/en-us/copilot/manage/copilot-agent-store";
+
+/** Connector Central: a hosted MCP client for accounting teams, on the gateway's
+ *  allowed sign-in hosts since #2982, so no port to set. */
+const CONNECTOR_CENTRAL_URL = "https://connectorcentral.com";
 
 /**
- * Goose is the only desktop assistant besides Claude Code that can finish our
+ * Goose and Codex are the desktop assistants besides Claude Code that can finish our
  * sign-in: Block documents GOOSE_OAUTH_CALLBACK_PORT expressly for servers that
  * "only allow a pre-registered redirect URI with a fixed port". The port step is
  * mandatory, so the link never ships as a bare button.
@@ -87,7 +103,10 @@ const GOOSE_OAUTH_DOCS = "https://goose-docs.ai/docs/getting-started/using-exten
  * --callback-port 6274 is load-bearing: the gateway rejects every other loopback
  * port in production, and Claude Code otherwise picks one at random.
  */
-const CLAUDE_CODE_COMMAND = `claude mcp add --transport http --callback-port 6274 xbert ${MCP_ADDRESS}`;
+const CLAUDE_CODE_COMMAND = `claude mcp add --transport http --callback-port 6274 --scope user xbert ${MCP_ADDRESS}`;
+/** Adds XBert as a claude.ai connector from the terminal (Claude Code 2.1.330+); sign-in
+ *  then runs on claude.ai, so no loopback port is involved. */
+const CLAUDE_CODE_WEB_COMMAND = `claude mcp add --web xbert ${MCP_ADDRESS}`;
 
 const STRONG = "font-semibold text-neutral-900 dark:text-white";
 const MONO = "font-mono text-neutral-900 dark:text-neutral-100";
@@ -106,10 +125,14 @@ const CHECKLIST = [
         XBert. One thing worth knowing: questions across all your clients cover the ones on
         an AI-enabled plan — Financial AI or Workflow AI — and the assistant tells you which
         it left out. Questions about the books need the client's ledger connected, and a
-        client on hold for an unpaid invoice can't be read at all. Not on XBert yet? Start
-        at{" "}
-        <a href="https://xbert.io" target="_blank" rel="noopener noreferrer" className={LINK}>
-          xbert.io
+        client on hold for an unpaid invoice can't be read at all. Not on XBert yet?{" "}
+        <a
+          href="https://app.xbert.io/account/sign-up"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={LINK}
+        >
+          Sign up for XBert
         </a>
         .
       </>
@@ -136,9 +159,13 @@ const CHECKLIST = [
     body: (
       <>
         That's the security model in one line: the assistant signs in as you and can only
-        reach the clients you can reach in XBert. If you can't see a client in XBert, your
-        assistant can't either. Access isn't the only gate, though — the client's plan
-        decides what it can answer. On a workspace plan, connector
+        reach the clients you can reach in XBert — your{" "}
+        <a href={CLIENT_ACCESS_GUIDE_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
+          client access permissions
+        </a>
+        . If you can't see a client in XBert, your assistant can't either. Access isn't the only
+        gate, though — the client's plan decides what it can answer, and your practice can narrow
+        what assistants reach under Settings › Assistants in XBert. On a workspace plan, connector
         settings are usually an admin's to switch on — ChatGPT in particular needs one to
         allow custom MCP servers before you can add anything.
       </>
@@ -161,7 +188,7 @@ const COPILOT_PRODUCTS = [
     name: "Microsoft 365 Copilot",
     what: "Copilot Chat in Teams, Word, Outlook and on the web.",
     xbert: "indirect",
-    note: "You can't paste our address in here. Microsoft now supports MCP servers through a packaged plugin or declarative agent, but that needs a package XBert hasn't published yet — so today you reach it through a Copilot Studio agent added to Teams and Microsoft Copilot.",
+    note: "You can't paste our address in here. Microsoft now supports MCP servers through a packaged plugin or declarative agent, but that needs a package XBert hasn't published yet — so today you reach it through a Copilot Studio agent published to the Microsoft Copilot and Microsoft Teams channel.",
   },
   {
     name: "Create agent / Agent Builder",
@@ -219,6 +246,14 @@ const NOT_YET_CLIENTS = [
     name: "Cline",
     reason: "Signs in on fixed ports of its own (1456 to 1461), with no way to change them.",
   },
+  {
+    name: "Gemini CLI",
+    reason: "Lets you name the sign-in address, but doesn't document that it listens there, so we can't say it will finish.",
+  },
+  {
+    name: "Perplexity",
+    reason: "Its custom connectors sign in through a Perplexity address we don't accept yet.",
+  },
 ];
 
 const FIRST_PROMPTS = [
@@ -236,11 +271,11 @@ const ACCESS_BLOCKS = [
   },
   {
     title: "Access follows your client access.",
-    body: "The assistant only ever holds the permissions of the person signed in. Change someone's client access in XBert and their assistant's reach changes with it — nothing is granted beyond that.",
+    body: "The assistant only ever holds the permissions of the person signed in. Change someone's client access in XBert and their assistant's reach changes with it — nothing is granted beyond that. An administrator can narrow it further under Settings › Assistants: switch a person's assistants off, keep assistants to selected clients, stop them reading the ledger, or switch Ledger write on (it starts off).",
   },
   {
     title: "Everything leaves a trail.",
-    body: "Every change the assistant can make is marked as a change to confirm, so your assistant stops and asks before it submits. That approval prompt belongs to the assistant rather than to XBert — what XBert guarantees is your permissions, the validation and an audit-log entry on every action.",
+    body: "Every change the assistant can make is marked as a change to confirm, so your assistant stops and asks before it submits, and a change to a client's Xero or XPM goes through its own separate step. That approval prompt belongs to the assistant rather than to XBert — what XBert guarantees is your permissions, the validation and an audit-log entry on every action.",
   },
 ];
 
@@ -399,6 +434,7 @@ export default function GetStartedPage() {
                 { id: "claude-code", label: "Claude Code" },
                 { id: "chatgpt", label: "ChatGPT" },
                 { id: "copilot", label: "Microsoft Copilot" },
+                { id: "codex", label: "Codex" },
                 { id: "other-assistants", label: "Other assistants" },
               ].map((j) => (
                 <li key={j.id}>
@@ -419,7 +455,7 @@ export default function GetStartedPage() {
               id="claude"
               title="Claude — web, Desktop and mobile"
               badge="One-click"
-              lead="The straightforward path. Add it once and XBert is there everywhere you use Claude, with no extra setup on your other devices."
+              lead="The straightforward path. Add it once and XBert is there everywhere you use Claude — web, Desktop, mobile, Cowork, Claude Code and Claude in Excel, Word, PowerPoint and Outlook — with no extra setup on your other devices."
             >
               <div className="flex flex-wrap items-center gap-3">
                 <ConnectButton href={CLAUDE_ADD_CONNECTOR_URL}>Add XBert to Claude</ConnectButton>
@@ -442,7 +478,8 @@ export default function GetStartedPage() {
                       body: (
                         <>
                           Select <strong className={STRONG}>Customize</strong> in Claude&rsquo;s left
-                          sidebar, then the <strong className={STRONG}>Connectors</strong> tab.
+                          sidebar (some accounts show <strong className={STRONG}>Plugins</strong>), then
+                          the <strong className={STRONG}>Connectors</strong> tab.
                         </>
                       ),
                     },
@@ -461,11 +498,13 @@ export default function GetStartedPage() {
                         <>
                           Name it <strong className={STRONG}>XBert</strong>, paste the address above as
                           the server URL, and select <strong className={STRONG}>Continue</strong>. Keep
-                          what Claude picks on the next screen —{" "}
-                          <strong className={STRONG}>Register automatically</strong> for the OAuth
-                          client — and select <strong className={STRONG}>Add</strong>. XBert registers
-                          itself, so there is no client ID or secret to fetch from us; if your screen
-                          shows Client ID and Client Secret boxes, leave them empty.
+                          what Claude picks for the OAuth client —{" "}
+                          <strong className={STRONG}>Register automatically</strong>, marked{" "}
+                          <strong className={STRONG}>Detected</strong> (on some accounts it sits under{" "}
+                          <strong className={STRONG}>Advanced</strong>) — and select{" "}
+                          <strong className={STRONG}>Add</strong>. Don&rsquo;t switch it to Claude&rsquo;s
+                          published identity or your own OAuth client: XBert registers itself, so there is
+                          no client ID or secret to fetch from us.
                         </>
                       ),
                     },
@@ -480,7 +519,13 @@ export default function GetStartedPage() {
                     },
                     {
                       title: "",
-                      body: <>Back in the chat, XBert now appears in your tools menu. Ask away.</>,
+                      body: (
+                        <>
+                          Back in the chat, XBert now appears in your tools menu. If Claude isn&rsquo;t
+                          using it, open <strong className={STRONG}>+</strong> in the chat, choose{" "}
+                          <strong className={STRONG}>Connectors</strong> and turn XBert on. Ask away.
+                        </>
+                      ),
                     },
                   ]}
                 />
@@ -498,7 +543,7 @@ export default function GetStartedPage() {
                   <strong className={STRONG}>Organization settings → Connectors → Add → Custom → Web</strong>,
                   and everyone else then finds XBert under{" "}
                   <strong className={STRONG}>Customize → Connectors</strong> and selects{" "}
-                  <strong className={STRONG}>Connect</strong>. On Free, Pro and Max you add it
+                  <strong className={STRONG}>Connect</strong>. On Free, Pro, Max and Ultra you add it
                   yourself, with no admin involved — though Free allows only one custom connector at a
                   time.
                 </p>
@@ -587,9 +632,19 @@ export default function GetStartedPage() {
                 </p>
               </div>
               <p className="mt-6 text-sm text-neutral-600 dark:text-neutral-400">
+                Or add it to your Claude account from the terminal, so it reaches claude.ai and your
+                other devices too, and sign in on claude.ai:
+              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/10 bg-black/[0.03] dark:border-white/10 dark:bg-white/[0.04] p-3">
+                <code className="font-mono text-[13px] text-neutral-900 dark:text-neutral-100 break-all">
+                  {CLAUDE_CODE_WEB_COMMAND}
+                </code>
+                <CopyButton text={CLAUDE_CODE_WEB_COMMAND} />
+              </div>
+              <p className="mt-6 text-sm text-neutral-600 dark:text-neutral-400">
                 If your Claude Code doesn&rsquo;t recognise{" "}
-                <span className={MONO}>--callback-port</span>, update it first — the flag is only in
-                recent versions. Full syntax in{" "}
+                <span className={MONO}>--callback-port</span> or <span className={MONO}>--web</span>,
+                update it first — both flags are only in recent versions. Full syntax in{" "}
                 <a href={CLAUDE_CODE_DOCS} target="_blank" rel="noopener noreferrer" className={LINK}>
                   Claude Code&rsquo;s MCP documentation →
                 </a>
@@ -668,9 +723,9 @@ export default function GetStartedPage() {
                       title: "",
                       body: (
                         <>
-                          On a workspace, an admin or owner shares it with everyone else from{" "}
-                          <strong className={STRONG}>Plugins → Personal</strong>, using the{" "}
-                          <strong className={STRONG}>•••</strong> menu and{" "}
+                          On a workspace, an admin or owner shares it with everyone else from the{" "}
+                          <strong className={STRONG}>Admin Console → Plugins → Manage Legacy Apps</strong>
+                          , under <strong className={STRONG}>Drafts</strong>, with{" "}
                           <strong className={STRONG}>Publish</strong>.
                         </>
                       ),
@@ -680,20 +735,19 @@ export default function GetStartedPage() {
               </div>
 
               <p className="mt-6 text-sm text-neutral-600 dark:text-neutral-400">
-                <strong className={STRONG}>No Add custom MCP server option?</strong> Some accounts
-                still need <strong className={STRONG}>Developer mode</strong> switched on first,
-                under <strong className={STRONG}>Settings → Plugins → Advanced settings</strong> (older
-                workspaces: <strong className={STRONG}>Settings → Apps → Advanced settings</strong>).
+                <strong className={STRONG}>No Add custom MCP server option?</strong> You no longer
+                need Developer mode for this. On a workspace, it usually means an admin hasn&rsquo;t
+                allowed custom MCP servers yet, or (on Business) that only admins and owners can add
+                them.
               </p>
               <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-400">
                 <strong className={STRONG}>Check what your own plan allows.</strong> OpenAI documents
-                this for Business, Enterprise and Edu, where write actions are in beta, and read-only
-                access on Pro — there, XBert can answer questions but not take action. Plus isn&rsquo;t
-                documented. OpenAI has called this area Connectors, Apps and now Plugins, and its own
-                help pages don&rsquo;t all agree yet, so if the wording differs, look for wherever
-                custom MCP servers are added.{" "}
+                full access for Business, Enterprise and Edu, and read-only access on Pro — there,
+                XBert can answer questions but not take action. Plus and Free aren&rsquo;t documented.
+                OpenAI has called this area Connectors, Apps and now Plugins, so if the wording differs,
+                look for wherever custom MCP servers are added.{" "}
                 <a href={OPENAI_HELP_MCP} target="_blank" rel="noopener noreferrer" className={LINK}>
-                  OpenAI on MCP in ChatGPT →
+                  OpenAI: connecting custom MCP servers in ChatGPT →
                 </a>
               </p>
             </ConnectSection>
@@ -754,16 +808,19 @@ export default function GetStartedPage() {
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <ConnectButton href={COPILOT_STUDIO_URL}>Open Copilot Studio</ConnectButton>
-                <ConnectButton href={COPILOT_STUDIO_MCP_DOCS} variant="secondary">
+                <ConnectButton href={COPILOT_STUDIO_NEW_MCP_DOCS} variant="secondary">
                   Microsoft: add an MCP server
+                </ConnectButton>
+                <ConnectButton href={COPILOT_STUDIO_MCP_DOCS} variant="secondary">
+                  Microsoft: classic experience
                 </ConnectButton>
               </div>
               <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-400">
                 Microsoft publishes no one-click install link for adding a tool, so this one is
-                click-steps rather than a button. Copilot Studio now opens in its newer experience
-                (in preview), where the path is{" "}
-                <strong className={STRONG}>Build → Tools → Add → Model Context Protocol (MCP)</strong>.
-                Microsoft documents the sign-in steps below for classic agents: to build one, select{" "}
+                click-steps rather than a button. Copilot Studio now opens in its new experience (in
+                preview; Microsoft also calls it the Microsoft Copilot harness). If your agent has a{" "}
+                <strong className={STRONG}>Build</strong> tab, you&rsquo;re in it: follow the steps
+                below. The classic experience (now the standard harness) is still there — select{" "}
                 <strong className={STRONG}>…</strong> at the bottom of the home page&rsquo;s side bar
                 and then <strong className={STRONG}>Open classic experience</strong>, or choose{" "}
                 <strong className={STRONG}>Other ways to build</strong> when you create the agent.{" "}
@@ -783,9 +840,10 @@ export default function GetStartedPage() {
                 </h4>
                 <ul className="mt-3 space-y-3 text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed">
                   <li>
-                    <strong className={STRONG}>Generative orchestration must be on.</strong> In the
-                    agent, that is <strong className={STRONG}>Settings → Generative AI</strong>. New
-                    agents have it on already. Without it, MCP tools don&rsquo;t run at all.
+                    <strong className={STRONG}>Generative orchestration must be on</strong> (classic
+                    agents). In the agent, that is{" "}
+                    <strong className={STRONG}>Settings → Generative AI</strong>. New agents have it on
+                    already. Without it, MCP tools don&rsquo;t run at all.
                   </li>
                   <li>
                     <strong className={STRONG}>Your IT administrator may need to act.</strong> MCP
@@ -811,7 +869,8 @@ export default function GetStartedPage() {
                     </a>
                   </li>
                   <li>
-                    <strong className={STRONG}>Licences.</strong> Whoever builds the agent needs a
+                    <strong className={STRONG}>Licences.</strong> A standard Microsoft 365
+                    subscription on its own isn&rsquo;t enough. Whoever builds the agent needs a
                     Copilot Studio or Microsoft 365 Copilot licence, and your organisation needs
                     Copilot Credits — a prepaid pack or pay-as-you-go. People who only use the finished
                     agent don&rsquo;t need a licence. Worth knowing: the free trial can build and test an
@@ -836,8 +895,18 @@ export default function GetStartedPage() {
                       title: "",
                       body: (
                         <>
-                          Open your agent in Copilot Studio and go to its{" "}
-                          <strong className={STRONG}>Tools</strong> page.
+                          Open or create your agent at{" "}
+                          <a
+                            href={COPILOT_STUDIO_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={LINK}
+                          >
+                            copilotstudio.microsoft.com
+                          </a>
+                          , select the <strong className={STRONG}>Build</strong> tab, then{" "}
+                          <strong className={STRONG}>Tools</strong>. (Classic experience: the
+                          agent&rsquo;s <strong className={STRONG}>Tools</strong> page.)
                         </>
                       ),
                     },
@@ -845,9 +914,10 @@ export default function GetStartedPage() {
                       title: "",
                       body: (
                         <>
-                          Select <strong className={STRONG}>Add a tool</strong> →{" "}
-                          <strong className={STRONG}>New tool</strong> →{" "}
-                          <strong className={STRONG}>Model Context Protocol</strong>.
+                          In the <strong className={STRONG}>Add a tool</strong> dialog, select{" "}
+                          <strong className={STRONG}>Add</strong> next to the search bar, then{" "}
+                          <strong className={STRONG}>Model Context Protocol (MCP)</strong>. (Classic:{" "}
+                          <strong className={STRONG}>Add a tool → New tool → Model Context Protocol</strong>.)
                         </>
                       ),
                     },
@@ -855,11 +925,11 @@ export default function GetStartedPage() {
                       title: "",
                       body: (
                         <>
-                          <strong className={STRONG}>Server name</strong>: XBert.{" "}
-                          <strong className={STRONG}>Server description</strong>: a sentence or two on
-                          what XBert does — Copilot reads this to decide when to call XBert, so it is
-                          worth writing properly. <strong className={STRONG}>Server URL</strong>: the
-                          address above.
+                          <strong className={STRONG}>Name</strong>: XBert.{" "}
+                          <strong className={STRONG}>Description</strong>: a sentence or two on what
+                          XBert does — Copilot reads this to decide when to call XBert, so it is worth
+                          writing properly. <strong className={STRONG}>Server URL</strong>: the address
+                          above.
                         </>
                       ),
                     },
@@ -873,7 +943,8 @@ export default function GetStartedPage() {
                             You do not need a client ID, a client secret, or any URLs from XBert
                           </strong>{" "}
                           — that is the whole point of this option. Don&rsquo;t choose Manual: we
-                          don&rsquo;t issue the credentials it asks for.
+                          don&rsquo;t issue the credentials it asks for. If Dynamic discovery
+                          isn&rsquo;t offered, build the agent in the classic experience, where it is.
                         </>
                       ),
                     },
@@ -881,9 +952,13 @@ export default function GetStartedPage() {
                       title: "",
                       body: (
                         <>
-                          Select <strong className={STRONG}>Create</strong>, then{" "}
-                          <strong className={STRONG}>Create a new connection</strong>, sign in with your
-                          XBert account, and select <strong className={STRONG}>Add to agent</strong>.
+                          Select <strong className={STRONG}>Add</strong> (classic:{" "}
+                          <strong className={STRONG}>Create</strong>, then{" "}
+                          <strong className={STRONG}>Create a new connection</strong> and{" "}
+                          <strong className={STRONG}>Add to agent</strong>), and sign in with your XBert
+                          account. The first time the agent uses XBert in a chat, a{" "}
+                          <strong className={STRONG}>Connection required</strong> card appears: select it
+                          and sign in again — connections are saved per agent and per channel.
                         </>
                       ),
                     },
@@ -898,14 +973,15 @@ export default function GetStartedPage() {
                   className="mt-0.5 text-amber-600 dark:text-amber-400 flex-shrink-0"
                 />
                 <p>
-                  <strong className={STRONG}>Leave all seven tools on.</strong> XBert shows Copilot
-                  Studio just seven tools: three that find and run the rest of XBert on demand, and
-                  four for signing in and choosing your business. That keeps you well inside
-                  Microsoft&rsquo;s limit, and new XBert capabilities reach your agent without you
-                  doing anything. Leave <strong className={STRONG}>Allow all</strong> on — switch any
-                  of the seven off and the agent can lose its way into XBert. Questions?{" "}
-                  <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-                    Ask us
+                  <strong className={STRONG}>Leave all eight tools on.</strong> XBert shows Copilot
+                  Studio just eight tools: four that find and run the rest of XBert on demand — one of
+                  them only for ledger and XPM changes — and four for signing in and choosing your
+                  business. That keeps you well inside Microsoft&rsquo;s limit, and new XBert
+                  capabilities reach your agent without you doing anything. Leave every tool switched
+                  on (classic: leave <strong className={STRONG}>Allow all</strong> on) — switch any of
+                  the eight off and the agent can lose its way into XBert. Questions?{" "}
+                  <a href={SUPPORT_EMAIL_URL} className={LINK}>
+                    Email us
                   </a>
                   .
                 </p>
@@ -916,15 +992,19 @@ export default function GetStartedPage() {
                   Getting it in front of the rest of the practice.
                 </h4>
                 <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed">
-                  Publish the agent, then under <strong className={STRONG}>Channels</strong> add{" "}
-                  <strong className={STRONG}>Teams and Microsoft Copilot</strong>. You can install it
-                  yourself and share its install link with named colleagues;{" "}
+                  Publish the agent and add the{" "}
+                  <strong className={STRONG}>Microsoft Copilot and Microsoft Teams</strong> channel,
+                  with <strong className={STRONG}>Make agent available in Microsoft Copilot</strong>{" "}
+                  ticked. People then type <strong className={STRONG}>@</strong> in Microsoft 365
+                  Copilot or Teams and choose it. You can install it yourself and share its install
+                  link with named colleagues;{" "}
                   <strong className={STRONG}>
                     listing it for the whole practice needs an administrator&rsquo;s approval
                   </strong>
-                  . Test it in the <strong className={STRONG}>Test agent</strong> panel or in Teams —
-                  sign-in doesn&rsquo;t work on the Demo Website channel, so that one will look broken
-                  when it isn&rsquo;t.{" "}
+                  . Test it in the <strong className={STRONG}>Preview</strong> tab (classic:{" "}
+                  <strong className={STRONG}>Test agent</strong> panel) or in Teams — sign-in
+                  doesn&rsquo;t work on the Demo Website channel, so that one will look broken when it
+                  isn&rsquo;t.{" "}
                   <a
                     href={M365_AGENT_STORE_DOCS}
                     target="_blank"
@@ -943,11 +1023,64 @@ export default function GetStartedPage() {
               title="Other MCP-aware assistants"
               lead="Anything that speaks MCP can point at the same address. Whether it can finish signing in is the part worth checking first."
             >
-              <div className="rounded-xl border border-black/10 bg-black/[0.02] dark:border-white/10 dark:bg-white/[0.02] p-5">
+              <div
+                id="connector-central"
+                className="scroll-mt-24 rounded-xl border border-black/10 bg-black/[0.02] dark:border-white/10 dark:bg-white/[0.02] p-5"
+              >
+                <h4 className="text-sm font-semibold text-neutral-900 dark:text-white">
+                  Connector Central
+                </h4>
+                <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed">
+                  A hosted service for controlling which systems your firm&rsquo;s AI can reach. It
+                  runs in the cloud, so there is no port to set: add XBert with the address above and
+                  sign in with your XBert account.{" "}
+                  <a
+                    href={CONNECTOR_CENTRAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK}
+                  >
+                    connectorcentral.com →
+                  </a>
+                </p>
+              </div>
+
+              <div
+                id="codex"
+                className="scroll-mt-24 mt-6 rounded-xl border border-black/10 bg-black/[0.02] dark:border-white/10 dark:bg-white/[0.02] p-5"
+              >
+                <h4 className="text-sm font-semibold text-neutral-900 dark:text-white">
+                  Codex (CLI, IDE extension and ChatGPT desktop app)
+                </h4>
+                <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed">
+                  Codex can complete our sign-in because it lets you set the port it comes back on.{" "}
+                  <strong className={STRONG}>
+                    Add <span className={MONO}>{CODEX_CONFIG_LINE}</span> at the top of{" "}
+                    <span className={MONO}>~/.codex/config.toml</span> first
+                  </strong>{" "}
+                  — the sign-in will not finish without it. Then run these two commands:
+                </p>
+                {[CODEX_ADD_COMMAND, CODEX_LOGIN_COMMAND].map((cmd) => (
+                  <div
+                    key={cmd}
+                    className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/10 bg-black/[0.03] dark:border-white/10 dark:bg-white/[0.04] p-3"
+                  >
+                    <code className="font-mono text-[13px] text-neutral-900 dark:text-neutral-100 break-all">
+                      {cmd}
+                    </code>
+                    <CopyButton text={cmd} />
+                  </div>
+                ))}
+              </div>
+
+              <div
+                id="goose"
+                className="scroll-mt-24 mt-6 rounded-xl border border-black/10 bg-black/[0.02] dark:border-white/10 dark:bg-white/[0.02] p-5"
+              >
                 <h4 className="text-sm font-semibold text-neutral-900 dark:text-white">Goose</h4>
                 <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed">
-                  Goose is the one desktop assistant besides Claude Code that can complete our sign-in,
-                  because it lets you set the port it comes back on.{" "}
+                  Goose can complete our sign-in too, because it lets you set the port it comes back
+                  on.{" "}
                   <strong className={STRONG}>
                     Set <span className={MONO}>GOOSE_OAUTH_CALLBACK_PORT</span> to{" "}
                     <span className={MONO}>6274</span> first
@@ -1033,7 +1166,7 @@ export default function GetStartedPage() {
               </div>
               <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-400">
                 Using one of these?{" "}
-                <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
+                <a href={SUPPORT_EMAIL_URL} className={LINK}>
                   Tell us which
                 </a>{" "}
                 — it helps us decide what to support next.
@@ -1141,9 +1274,9 @@ export default function GetStartedPage() {
             <ul className="mt-4 space-y-3 text-sm text-neutral-700 dark:text-neutral-400 leading-relaxed">
               <li>
                 <strong className={STRONG}>Assistants on your own machine sign in on one fixed port.</strong>{" "}
-                XBert accepts <span className={MONO}>6274</span> and nothing else. Claude Code and
-                Goose let you set it; several others don&rsquo;t, which is why they&rsquo;re on the
-                list above rather than behind a button.
+                XBert accepts <span className={MONO}>6274</span> and nothing else. Claude Code, Codex
+                and Goose let you set it; several others don&rsquo;t, which is why they&rsquo;re on
+                the list above rather than behind a button.
               </li>
               <li>
                 <strong className={STRONG}>A client&rsquo;s plan decides what can be answered.</strong>{" "}
@@ -1153,10 +1286,14 @@ export default function GetStartedPage() {
                 invoice can&rsquo;t be read at all.
               </li>
               <li>
-                <strong className={STRONG}>It doesn&rsquo;t post to the ledger.</strong> Your
-                assistant reads your clients&rsquo; books and works on the practice side — tasks,
-                notes, comments, schedules — but it doesn&rsquo;t create or change transactions in
-                Xero, QuickBooks, MYOB or FreeAgent.
+                <strong className={STRONG}>
+                  It doesn&rsquo;t post to the ledger unless you switch that on.
+                </strong>{" "}
+                Out of the box your assistant reads your clients&rsquo; books and works on the
+                practice side — tasks, notes, comments, schedules. A practice administrator can switch
+                on <strong className={STRONG}>Ledger write</strong> under Settings › Assistants;
+                then it can make changes in a client&rsquo;s Xero file, each through its own
+                ledger-change step. QuickBooks, MYOB and FreeAgent files stay read-only.
               </li>
               <li>
                 <strong className={STRONG}>Your assistant does the asking, not us.</strong> The prompt
@@ -1168,9 +1305,9 @@ export default function GetStartedPage() {
         </div>
         <p className="mt-6 text-xs text-neutral-500 dark:text-neutral-400 max-w-4xl">
           Assistant menus move constantly. The steps above were checked against each vendor&rsquo;s own
-          documentation on 12 October 2026 — if a menu name has changed since, look for the nearest
+          documentation on 2 December 2026 — if a menu name has changed since, look for the nearest
           equivalent, and{" "}
-          <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
+          <a href={SUPPORT_EMAIL_URL} className={LINK}>
             tell us
           </a>{" "}
           so we can correct this page.

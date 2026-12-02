@@ -72,7 +72,7 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <a
-            href="https://xbert.io"
+            href="https://www.xbert.io"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden md:inline text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors"
@@ -128,7 +128,7 @@ export function Header() {
                 </NavLink>
               ))}
               <a
-                href="https://xbert.io"
+                href="https://www.xbert.io"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={closeMenu}

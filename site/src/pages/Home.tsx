@@ -27,6 +27,20 @@ import { ThemeImage } from "../components/ThemeImage";
 const SETUP_GUIDE_URL =
   "https://support.xbert.io/en/articles/14492922-how-to-set-up-the-xbert-mcp";
 
+/** Anthropic's documented install link: opens Add custom connector pre-filled. */
+const CLAUDE_ADD_CONNECTOR_URL = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=XBert&connectorUrl=${encodeURIComponent(
+  MCP_ADDRESS,
+)}`;
+
+/** Each assistant's own section on Get started. */
+const ASSISTANT_ANCHORS = [
+  { id: "claude-code", label: "Claude Code" },
+  { id: "chatgpt", label: "ChatGPT" },
+  { id: "copilot", label: "Microsoft Copilot" },
+  { id: "codex", label: "Codex" },
+  { id: "other-assistants", label: "other assistants" },
+];
+
 const ASK_PROMPTS = [
   "Who owes Bayside Cafe the most right now, and for how long?",
   "Who's over capacity next week, and which tasks are running behind?",
@@ -114,7 +128,7 @@ const FAQS = [
   {
     question: "Which AI assistants work with it?",
     answer:
-      "Claude on the web and Claude Desktop (via Customize → Connectors), Claude Code, and any other assistant that supports MCP connectors. ChatGPT works too, with more setting up, and Microsoft Copilot works by adding XBert as a tool on a Copilot Studio agent — see Get started for what your plan and your admin need to allow.",
+      "Claude on the web and Claude Desktop (via Customize → Connectors), Claude Code, Codex, and any other assistant that supports MCP connectors and can finish the sign-in. ChatGPT works too, with more setting up, and Microsoft Copilot works by adding XBert as a tool on a Copilot Studio agent — see Get started for what your plan and your admin need to allow.",
   },
   {
     question: "Is my client data safe?",
@@ -124,7 +138,7 @@ const FAQS = [
   {
     question: "Can the assistant change my clients' books without me?",
     answer:
-      "No. The assistant doesn't post to your clients' ledgers at all — it reads the books and works on the practice side: tasks, notes, comments, schedules and Custom XBerts. Each of those changes is marked as a change to confirm, which is what makes Claude and other MCP clients stop and ask you before submitting. The approval step runs in your assistant; the permission check, the validation and the audit-log entry are XBert's.",
+      "No. Out of the box the assistant doesn't change your clients' books at all — it reads them and works on the practice side: tasks, notes, comments, schedules and Custom XBerts. A practice administrator can switch on Ledger write under Settings › Assistants in XBert, and only then can it make changes in a client's Xero file. Every ledger change goes through its own step, separate from everything else the assistant does, so you can keep it asking before each one even when you let it get on with the rest. The approval prompt runs in your assistant; the permission check, the validation and the audit-log entry are XBert's.",
   },
   {
     question: "Which clients can my assistant work with?",
@@ -134,7 +148,7 @@ const FAQS = [
   {
     question: "Do I need a new account or login?",
     answer:
-      "No. You connect with your existing XBert login, and your existing XBert role and permissions carry over — there's nothing new to create. If you're not on XBert yet, start at xbert.io.",
+      "No. You connect with your existing XBert login, and your existing XBert role and permissions carry over — there's nothing new to create. If you're not on XBert yet, sign up at app.xbert.io/account/sign-up.",
   },
 ];
 
@@ -274,7 +288,28 @@ export default function HomePage() {
                   <span className="font-mono text-neutral-900 dark:text-neutral-100 break-words">
                     {MCP_ADDRESS}
                   </span>
-                  {". That's the whole technical bit on Claude, done."}
+                  {". That's the whole technical bit on Claude, done — or "}
+                  <a
+                    href={CLAUDE_ADD_CONNECTOR_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xbert-indigo dark:text-xbert-cyan hover:underline"
+                  >
+                    {"open Claude with XBert already filled in"}
+                  </a>
+                  {". Steps for "}
+                  {ASSISTANT_ANCHORS.map((a, i) => (
+                    <span key={a.id}>
+                      {i > 0 && (i === ASSISTANT_ANCHORS.length - 1 ? " and " : ", ")}
+                      <Link
+                        to={`/get-started#${a.id}`}
+                        className="text-xbert-indigo dark:text-xbert-cyan hover:underline"
+                      >
+                        {a.label}
+                      </Link>
+                    </span>
+                  ))}
+                  {"."}
                 </>
               ),
             },
@@ -363,7 +398,7 @@ export default function HomePage() {
         <SectionHeading
           title="You stay the reviewer."
           lead={
-            "Think of it as giving a very capable new team member a supervised login. Letting an assistant near the books is a big step — here is exactly where the lines are. It doesn't post to your clients' ledgers, and every change it can make is marked as a change to confirm, so your assistant stops and asks before it submits. That approval prompt belongs to the assistant rather than to XBert — what XBert guarantees is your permissions, the validation and an audit-log entry on every action."
+            "Think of it as giving a very capable new team member a supervised login. Letting an assistant near the books is a big step — here is exactly where the lines are. It doesn't change your clients' books unless a practice administrator switches on Ledger write, and every change it can make is marked as a change to confirm, so your assistant stops and asks before it submits. That approval prompt belongs to the assistant rather than to XBert — what XBert guarantees is your permissions, the validation and an audit-log entry on every action."
           }
         />
         <motion.div
@@ -473,7 +508,7 @@ export default function HomePage() {
             to="/features"
             className="group inline-flex items-center gap-1 text-sm text-xbert-indigo dark:text-xbert-cyan hover:underline"
           >
-            Explore all 11 areas in plain English
+            Explore every area in plain English
             <ArrowRight
               size={14}
               aria-hidden
