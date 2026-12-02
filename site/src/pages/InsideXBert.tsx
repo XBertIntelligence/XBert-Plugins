@@ -152,7 +152,7 @@ export default function InsideXBertPage() {
         className="mt-10 flex flex-wrap items-center gap-3"
       >
         <a
-          href="https://xbert.io"
+          href="https://www.xbert.io"
           target="_blank"
           rel="noreferrer"
           className="group inline-flex items-center gap-2 rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-5 py-2.5 text-sm font-semibold shadow-lg shadow-xbert-indigo/20 ring-1 ring-black/10 dark:ring-white/40 hover:bg-neutral-800 dark:hover:bg-neutral-100 transition"
@@ -313,7 +313,7 @@ export default function InsideXBertPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <a
-              href="https://xbert.io"
+              href="https://www.xbert.io"
               target="_blank"
               rel="noreferrer"
               className="group inline-flex items-center gap-2 rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-5 py-2.5 text-sm font-semibold shadow-lg shadow-xbert-indigo/20 ring-1 ring-black/10 dark:ring-white/40 hover:bg-neutral-800 dark:hover:bg-neutral-100 transition"

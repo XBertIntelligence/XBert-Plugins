@@ -24,7 +24,7 @@ export interface CapabilityCardProps {
 }
 
 /**
- * Capability area card — used for the 11 Features areas (with prompts) and
+ * Capability area card — used for the Features areas (with prompts) and
  * the 4 Home cluster cards (with icon, no prompts).
  *
  *   <CapabilityCard

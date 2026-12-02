@@ -85,6 +85,16 @@ export function Footer() {
                   Managing access
                 </Link>
               </li>
+              <li>
+                <Link to="/get-started#technical-details" className={footerLinkClass}>
+                  Technical details for IT
+                </Link>
+              </li>
+              <li>
+                <a href="mailto:support@xbert.io" className={footerLinkClass}>
+                  support@xbert.io
+                </a>
+              </li>
             </ul>
           </nav>
 
@@ -93,7 +103,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <a
-                  href="https://xbert.io"
+                  href="https://www.xbert.io"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={footerLinkClass}
